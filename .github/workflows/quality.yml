@@ -41,5 +41,5 @@ jobs:
           npm ci
           uv lock --check
           uv sync --locked
-      - name: Run canonical repository check
-        run: npm run check
+      - name: Run focused quality gates
+        run: npm run quality:check
