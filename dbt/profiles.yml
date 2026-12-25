@@ -1,0 +1,7 @@
+pal_atlas:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/pal_atlas.duckdb
+      threads: 4

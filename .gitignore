@@ -18,3 +18,9 @@ neo4j/special_edges.csv
 neo4j/import.cypher
 neo4j/queries.cypher
 public/api/
+
+# dbt local build artifacts and DuckDB database
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/data/*.duckdb*

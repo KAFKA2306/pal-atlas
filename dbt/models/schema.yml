@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: stg_palworld__pals
+    description: Read-only staging view over neo4j/pals.csv.
+    columns:
+      - name: pal_id
+        tests:
+          - not_null
+          - unique
+      - name: name_en
+        tests:
+          - not_null
+
+  - name: stg_palworld__breeding_edges
+    description: Read-only staging view over neo4j/breeding_edges.csv with canonicalized unordered parent pair keys.
+    columns:
+      - name: edge_id
+        tests:
+          - not_null
+          - unique
+      - name: parent_a_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_palworld__pals')
+                field: pal_id
+      - name: parent_b_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_palworld__pals')
+                field: pal_id
+      - name: child_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_palworld__pals')
+                field: pal_id
+
+  - name: stg_palworld__special_edges
+    description: Read-only staging view over neo4j/special_edges.csv.
+    columns:
+      - name: special_edge_id
+        tests:
+          - not_null
+          - unique
+      - name: parent_a_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_palworld__pals')
+                field: pal_id
+      - name: parent_b_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_palworld__pals')
+                field: pal_id
+      - name: child_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_palworld__pals')
+                field: pal_id
+
+  - name: int_breeding_edges_resolved
+    description: Intermediate view resolving special combo overrides over normal breeding rank edges.
+    columns:
+      - name: pair_id
+        tests:
+          - not_null
+          - unique
+      - name: child_id
+        tests:
+          - not_null
+
+  - name: dim_pals
+    description: Canonical Pal entity dimension (1 row per pal_id).
+    columns:
+      - name: pal_id
+        tests:
+          - not_null
+          - unique
+      - name: name_en
+        tests:
+          - not_null
+
+  - name: fct_breeding_outcomes
+    description: Resolved breeding outcomes fact table (1 row per unordered parent pair).
+    columns:
+      - name: pair_id
+        tests:
+          - not_null
+          - unique
+      - name: parent_a_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_pals')
+                field: pal_id
+      - name: parent_b_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_pals')
+                field: pal_id
+      - name: child_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_pals')
+                field: pal_id
+
+  - name: mart_pal_breeding_summary
+    description: Pal-level breeding summary (1 row per pal_id).
+    columns:
+      - name: pal_id
+        tests:
+          - not_null
+          - unique
+      - name: pairs_producing_child
+        tests:
+          - not_null
+      - name: pairs_as_parent
+        tests:
+          - not_null
